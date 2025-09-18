@@ -1,0 +1,156 @@
+using System;
+using System.Text;
+
+class Program
+{
+    static void Main()
+    {
+        Console.Title = "GENERÁTOR NÁHODNÉHO HESLA";
+        ConsoleKeyInfo stisknutiKlavesy;
+
+        while (true)
+        {
+            obarveniZluta();
+            Console.WriteLine("+------------ GENERÁTOR NÁHODNÉHO HESLA ------------+");
+            obarveniReset();
+            obarveniModra();
+            Console.WriteLine("\tINSERT - Generovat nové heslo\t\t");
+            Console.WriteLine("\tESC / Q - Konec programu\t\t");
+            Console.WriteLine();
+            obarveniZluta();
+            Console.WriteLine("+---------------------------------------------------+");
+            obarveniReset();
+
+            stisknutiKlavesy = Console.ReadKey();
+
+            switch (stisknutiKlavesy.Key)
+            {
+                case ConsoleKey.Insert:
+                    GenerovatHeslo();
+                    navratDoMenu();
+                    break;
+                case (ConsoleKey.Escape or ConsoleKey.Q):
+                    ukonceniProgramu();
+                    return;
+                default:
+                    obarveniCervena();
+                    skipReset();
+                    Console.WriteLine();
+                    Console.WriteLine("\tNEPLATNÁ VOLBA, ZKUSTE TO ZNOVU");
+                    obarveniReset();
+                    break;
+            }
+        }
+    }
+
+    static void GenerovatHeslo()
+    {
+        Console.Title = "GENERÁTOR HESLA";
+
+        // Požadovaná délka hesla
+        skipReset();
+        Console.WriteLine("Zadejte požadovanou délku hesla: ");
+        string delkaHeslaInput = Console.ReadLine();
+        if (!int.TryParse(delkaHeslaInput, out int delkaHesla) || delkaHesla < 1)
+        {
+            obarveniCervena();
+            Console.WriteLine("Špatně zadaný index");
+            obarveniReset();
+            return;
+        }
+
+        // Zda chceme zahrnout velká písmena, číslice a speciální znaky
+        skipReset();
+        Console.WriteLine("Zahrnout velká písmena? (ano/ne): ");
+        bool velkaPismena = Console.ReadLine().ToLower() == "ano";
+
+        skipReset();
+        obarveniModra();
+        Console.WriteLine("Zahrnout číslice? (ano/ne): ");
+        bool cislice = Console.ReadLine().ToLower() == "ano";
+
+        skipReset();
+        Console.WriteLine("Zahrnout speciální znaky? (ano/ne): ");
+        bool specialniZnaky = Console.ReadLine().ToLower() == "ano";
+
+        // Seznam možných znaků
+        string malapismena = "abcdefghijklmnopqrstuvwxyz";
+        string velkapismena = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        string cisliceStr = "0123456789";
+        string specialniStr = "!@#$%^&*()-_=+";
+
+        // Vytvoření seznamu dostupných znaků na základě vstupu
+        StringBuilder mozneZnaky = new StringBuilder(malapismena); // vždy zahrneme malá písmena
+        if (velkaPismena) mozneZnaky.Append(velkapismena);
+        if (cislice) mozneZnaky.Append(cisliceStr);
+        if (specialniZnaky) mozneZnaky.Append(specialniStr);
+
+        // Kontrola, že máme alespoň jeden typ znaků
+        if (mozneZnaky.Length == 0)
+        {
+            obarveniCervena();
+            Console.WriteLine("Musíte vybrat alespoň jeden typ znaků!");
+            obarveniReset();
+            return;
+        }
+
+        // Generování hesla
+        Random rand = new Random();
+        StringBuilder heslo = new StringBuilder();
+
+        for (int i = 0; i < delkaHesla; i++)
+        {
+            int index = rand.Next(mozneZnaky.Length); // náhodný index
+            heslo.Append(mozneZnaky[index]);
+        }
+
+        // Výstup vygenerovaného hesla
+        obarveniZluta();
+        skipReset();
+        Console.WriteLine($"Vygenerované heslo: {heslo}");
+        obarveniReset();
+    }
+
+    static void skipReset()
+    {
+        Console.Clear();
+        Console.WriteLine();
+    }
+    static void navratDoMenu()
+    {
+        obarveniZluta();
+        Console.WriteLine("\tPRO NÁVRAT DO MENU STISKNI JAKOUKOLI KLÁVESU");
+        obarveniReset();
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    static void ukonceniProgramu()
+    {
+        Console.Clear();
+        Console.Title = "GENERÁTOR HESLA - UKONČEN";
+        obarveniCervena();
+        Console.WriteLine("UKONČUJI PROGRAM...");
+        obarveniReset();
+    }
+
+    // Metody pro změnu barvy textu
+    static void obarveniZluta()
+    {
+        Console.ForegroundColor = ConsoleColor.Yellow;
+    }
+    static void obarveniCervena()
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+    }
+    static void obarveniModra()
+    {
+        Console.ForegroundColor = ConsoleColor.Blue;
+    }
+
+    static void obarveniReset()
+    {
+        Console.ResetColor();
+        Console.WriteLine();
+    }
+}
